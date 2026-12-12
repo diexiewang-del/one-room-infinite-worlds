@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星轨 · 可以玩的记忆柜</title>
+<style>
+html{min-height:100%;background:radial-gradient(ellipse at 80% 14%,#fff3fe,transparent 48%),linear-gradient(#b2aff8,#e9dcff 58%,#ffe2df);color:#362557;font:16px/1.5 system-ui,sans-serif}
+body{display:grid;margin:0;min-height:100vh;min-height:100dvh;place-items:center;text-align:center}
+h1{font-size:clamp(21px,6vw,32px);letter-spacing:.025em;margin:.65em 0 .25em}
+p{margin:.4em auto;color:#574574;font-size:14px}svg{width:88px;overflow:visible}
+button,a{display:inline-block;background:white;color:#5237a4;border-radius:2em;font:600 15px/44px system-ui;padding:0 18px;border:0;text-decoration:none}
+@keyframes orbit{to{transform:rotate(360deg)}}.spark{transform-origin:50% 50%;animation:orbit 2s linear infinite}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}}
+</style></head><body>
+<main role="status"><svg viewBox="0 0 100 100" aria-hidden="true">
+<defs><linearGradient id="a"><stop stop-color="#6761dc"/><stop offset="1" stop-color="#fc86b1"/></linearGradient></defs>
+<circle fill="url(#a)" cx="50" cy="50" r="29"/><ellipse cx="50" cy="50" rx="47" ry="16" transform="rotate(-24 50 50)" fill="none" stroke="white" stroke-width="5"/>
+<g class="spark"><circle cx="50" cy="5" r="5" fill="#fff9db"/><circle cx="50" cy="95" r="3" fill="white"/></g></svg>
+<h1>星轨 · 可以玩的记忆柜</h1><p id="wait">正在打开记忆柜…</p>
+<div id="fail" hidden><p>记忆柜加载失败，请重新打开。</p>
+<button type="button" onclick="location.reload()">重新加载</button> <a href="./index.html#shelf">打开原版</a></div>
+</main>
+<template id="overrides"><style>
+/* Mobile visitor route. Keep the original archive and its authorship intact. */
+#xgManual,#xgHelp,#xgTip,#xgCtxHelp,#onboard,.gx-coach,#hint,#mastStatus,.demo-badge{display:none!important}
+#_my_wm{bottom:calc(4px + var(--safe-b))!important;right:calc(10px + var(--safe-r))!important}
+#mastBtn{padding:5px 14px 5px 7px;gap:8px;min-height:48px}
+#mastName{font-size:17px;letter-spacing:.02em}
+#mastRole{display:block;font-size:11px;color:#5e527d;line-height:1.35}
+#mastBtn .sigil{width:36px;height:36px}
+html body .mast{top:calc(12px + var(--safe-t));left:calc(12px + var(--safe-l));max-width:calc(100% - 24px - var(--safe-l) - var(--safe-r))}
+html body #tools{gap:6px;flex-wrap:nowrap;max-width:none;justify-content:center;align-items:center}
+html body #tools>button:not(#btnArcade):not(#btnMore):not(#btnScene){display:none!important}
+html body #tools .pill{height:46px;min-width:46px;font-size:14px;font-weight:750;padding:0 16px;touch-action:manipulation}
+html body #tools #btnArcade{color:white;background:linear-gradient(115deg,#494cda,#7b46cb 54%,#bc397e);padding:0 20px;box-shadow:0 5px 16px #4735a638}
+html body #tools #btnMore{padding:0;width:46px;font-size:21px}
+html body #tools #btnScene{background:#fffffff0}
+#btnSceneText{display:inline!important}
+#card button{min-height:44px;min-width:44px}
+#card .card-nav{padding-bottom:14px}
+html body #index{padding:4px calc(10px + var(--safe-r)) calc(15px + var(--safe-b)) calc(10px + var(--safe-l))}
+html body #index .sec-btn{min-height:44px}
+html body #indexList{touch-action:pan-x}
+@media(orientation:portrait){
+ html body #tools{left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));top:auto;bottom:calc(72px + var(--safe-b))}
+ html body #app.has-card #tools,html body #app.has-card #index{display:none}
+}
+@media(orientation:landscape){
+ html body #tools{top:calc(10px + var(--safe-t));right:calc(12px + var(--safe-r));left:auto;bottom:auto}
+ html body .mast{top:calc(10px + var(--safe-t))}
+ html body #index{bottom:0;top:auto;left:0;right:0;width:auto;max-height:none;flex-direction:row;align-items:center;border-radius:16px 16px 0 0;padding-top:0}
+ #index :is(.orrery,.shelf-map,.roster){display:none!important}
+ html body #indexList{flex:1;min-width:0;flex-direction:row;overflow-x:auto;overflow-y:hidden;margin:0}
+ html body #index .sec-btn{width:auto;flex:none}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #mastRole{display:none} #mastName{font-size:14px} #mastBtn .sigil{width:26px;height:26px}
+ html body #tools .pill,html body #tools #btnArcade{font-size:13px;padding:0 10px}
+}
+@media(max-width:350px){html body #tools .pill,html body #tools #btnArcade{padding:0 11px}}
+.xg-modal{padding:calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) calc(14px + var(--safe-b)) calc(12px + var(--safe-l))}
+.xg-panel{max-height:100%;padding:20px 15px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.xg-panel .xg-x{width:44px;height:44px;top:0;margin:-10px -5px 4px 4px}
+.xg-panel .xg-title{font-size:19px;margin-bottom:14px}
+.xg-games{gap:9px}
+.xg-games .xg-game-tile{padding:11px 12px 11px 56px;gap:3px;border-radius:18px;cursor:pointer}
+.xg-games .xg-game-icon{position:absolute;left:9px;top:11px;width:38px;height:38px;font-size:21px}
+.xg-games .xg-game-line{font-size:12px;line-height:1.4}
+.xg-games .xg-game-best{margin-top:0}
+.xg-panel button.btn,.xg-hud .xg-hud-btns button.pill{min-width:44px;min-height:44px;touch-action:manipulation}
+.xg-games .xg-tile-btns{margin-top:4px;display:flex;flex-wrap:wrap;gap:5px}
+.xg-games .xg-tile-btns .btn{font-size:13px;padding:0 12px}
+.xg-games .xg-tile-btns .btn-main{background:linear-gradient(115deg,#494cda,#9c3eb4)}
+body.xg-game .xg-hud{padding-left:calc(8px + var(--safe-l));padding-right:calc(8px + var(--safe-r));top:calc(8px + var(--safe-t));gap:5px}
+body.xg-game .xg-hud-btns{flex:none;gap:4px}
+body.xg-game .xg-hud-btns .pill{padding:0 8px;font-size:13px}
+body.xg-game .xg-hud-name{min-width:0;padding:5px 6px;gap:2px}
+body.xg-game .xg-hud-f{padding:2px 6px;gap:3px}
+body.xg-game .xg-hud-fields{gap:3px}
+body.xg-game .xg-hud-icon{display:none}
+@media(max-width:560px){body .td-pick{top:48%;max-width:calc(100% - 24px)}body .td-tut{bottom:calc(22px + var(--safe-b));padding:13px}body .td-tut b{font-size:20px}}
+@media(max-height:470px){
+ body .td-pick{top:55%;padding:12px}body .td-pickbtn{min-height:62px;padding:9px}body .td-tut{padding:9px;bottom:calc(16px + var(--safe-b))}body .td-tut b{font-size:18px}
+ body .xg-runpick{top:54%;gap:5px}body .xg-runpick h3{font-size:19px}body .xg-runpick-b{padding:6px;gap:3px}body .xg-runpick-b span{font-size:32px}
+}
+</style></template>
+<script>
+(async()=>{
+ const timer=setTimeout(()=>{const note=document.querySelector('#wait');if(note)note.textContent='初次打开需下载约 3.9 MB，稍等片刻…'},4500);
+ try{
+  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),55000);
+  const response=await fetch('./index.html',{mode:'same-origin',credentials:'omit',redirect:'error',signal:ac.signal});
+  if(!response.ok)throw Error('load');
+  let text=await response.text();clearTimeout(timeout);
+  if(!text.includes('data-xinggui-mode="visitor"')||!text.includes('id="xinggui-content"'))throw Error('visitor');
+  const css=document.getElementById('overrides').innerHTML;
+  const edits=[
+   ['</head>',css+'</head>'],
+   ["(saved === 'galaxy' || saved === 'shelf' ? saved : CONTENT.settings.world)","'shelf'"],
+   ["$('#mastName').textContent = p.name || '星轨';","$('#mastName').textContent = '星轨 · 记忆柜';"],
+   ["$('#mastRole').textContent = p.role || p.latin;","$('#mastRole').textContent = '轻点展品 · 滑动浏览 · 双指缩放';"],
+   ["name = p.latin || p.name || '星轨';","name = '可以玩的记忆柜';"],
+   ["const sub = p.latin && p.name ? [p.name, p.role].filter(Boolean).join(' · ') : p.role;","const sub = '林予星 · 虚构人物与概念作品演示';"],
+   ["const phone = chromeMode() === 'phone';","const phone = true;"],
+   ["const MORE_ACTIONS = [","const MORE_ACTIONS = [['#xgGiftShare', '礼物分享码'],"],
+   ["if (w >= 860) return 'desktop';","if (w >= 860 && h > 560) return 'desktop';"],
+   ["imgs + ' images'","imgs + ' 张图片'"],
+   ["vids + ' videos'","vids + ' 段视频'"],
+   ["'Starting with ' + (G.kind === 'cat' ? 'the cat' : 'the girl') + ' in '","(G.kind === 'cat' ? '猫咪' : '女孩') + '即将出发 · '"],
+   ["Hearts: '♥'","生命: '♥'"],
+   ["const STAGE = { done: false, since:","const STAGE = { done: true, since:"],
+   ["'Short night starts by itself in '","'短夜即将自动开始 · '"],
+   ["'Tap an ornament to wake it.'","'点一下摆件，唤醒它'"],
+   ["'Tap a sleeping ornament to wake it.'","'轻点沉睡的摆件，唤醒它'"],
+   ["'The mug is asleep. Waking costs 3 crumbs. You have 6.'","'唤醒杯子需要 3 块面包屑，你有 6 块。'"],
+   ["' crumbs. A star means you can afford it.'","' 块面包屑。带星标的摆件可以唤醒。'"],
+   ["' Drag up and down to look around.'","' 上下滑动浏览。'"]
+  ];
+  for(const [key,val] of edits)text=text.replace(key,()=>val);
+  text=text.replace(/Crumbs: ([gG])\.crumbs/g,'面包屑: $1.crumbs');
+  if(!text.includes(css))throw Error('style');
+  clearTimeout(timer);
+  document.open(); document.write(text); document.close();
+ }catch(e){clearTimeout(timer);document.getElementById('wait').hidden=true;document.getElementById('fail').hidden=false}
+})();
+</script></body></html>

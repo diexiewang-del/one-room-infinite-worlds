@@ -1,0 +1,193 @@
+<!doctype html>
+<html id="dream-phone" lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#254b43"><title>奶娃梦游记 · V8 手机重制版</title><link rel="icon" href="data:,"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script>
+(() => {
+ const u=new URL(location.href);
+ u.searchParams.set("q","low"); u.searchParams.set("sticks","1"); u.searchParams.delete("bq");
+ if (u.href!==location.href) history.replaceState(null,"",u);
+})();
+</script>
+<script type="module" crossorigin src="./assets/naiwa-remake.js?v=mwbm1bby"></script>
+  <link rel="stylesheet" crossorigin href="./assets/hi3d-hi3d-index-CX7Aiao6.css">
+<style>
+#dream-phone{--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom));--t:max(8px,env(safe-area-inset-top));--key:clamp(48px,14.5vh,65px);--stick:calc(2 * var(--key) + 7px);--gap:7px;--yst:var(--b);-webkit-text-size-adjust:100%}
+#dream-phone [hidden]{display:none!important}
+#dream-phone body{overscroll-behavior:none}
+#dream-phone .topbar{padding:var(--t) var(--r) 0 var(--l)}
+#dream-phone .brand{font-size:13px;letter-spacing:0;gap:9px}
+#dream-phone .brand-icon{height:34px;width:34px;font-size:20px;border-radius:11px}
+#dream-phone .brand small{letter-spacing:0;font-size:9px;margin-top:1px}
+#dream-phone .top-right{gap:0}
+#dream-phone .quiet{padding:10px 13px;font-size:12px;min-height:40px}
+#dream-phone .edition,#dream-phone .hero-caption,#dream-phone .edition-footer,#dream-phone .dev-note{display:none!important}
+#dream-phone #welcome{padding:calc(var(--t) + 54px) 5vw var(--b) calc(var(--l) + 12px);width:min(65vw,490px);max-width:none;background:linear-gradient(90deg,#fff7eaf7 0%,#fff8e9ec 58%,#fff8e900 100%);display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start}
+#dream-phone #welcome>*{flex:none;width:100%;max-width:310px}
+#dream-phone .intro-tag{font-size:11px;letter-spacing:.7px;gap:6px}
+#dream-phone h1{margin:clamp(7px,2.5vh,20px) 0 4px;font-size:clamp(35px,10vmin,60px);letter-spacing:-1px;line-height:1.13}
+#dream-phone h1 br{display:none}
+#dream-phone h1 em{font:inherit;letter-spacing:inherit}
+#dream-phone .sticker{right:10px;left:auto;top:0;width:clamp(38px,10vh,59px);height:clamp(38px,10vh,59px);font-size:10px;line-height:1.2;letter-spacing:0}
+#dream-phone .intro-text{font-size:clamp(11px,2.9vh,14px);margin:6px 0 clamp(11px,3.5vh,26px);line-height:1.7;opacity:1}
+#dream-phone .intro-foot{margin:7px 0 0;font-size:10px;opacity:.8}
+#dream-phone #start,#dream-phone #resume{text-align:center;padding:12px 10px;min-height:45px;font-size:15px}
+#dream-phone #loading{margin-top:8px;opacity:.84}
+#dream-phone #loading.complete{display:none}
+#dream-phone .dream-list>div{padding:clamp(6px,1.5vh,14px) 0;gap:15px}
+#dream-phone .dream-list{margin-bottom:clamp(10px,2.4vh,24px)}
+@media(orientation:portrait){
+ #dream-phone #welcome{width:100%;padding:calc(var(--t) + 54px) 6vw var(--b);background:linear-gradient(105deg,#fff7eaf7,#fff7eadd 58%,#fff7ea6e);align-items:center}
+ #dream-phone #welcome>*{max-width:375px}
+ #dream-phone h1{font-size:clamp(34px,11.3vw,55px);margin:clamp(10px,2.7vh,26px) 0 10px}
+ #dream-phone .sticker{width:clamp(43px,14vw,62px);height:clamp(43px,14vw,62px)}
+ #dream-phone .intro-text{font-size:clamp(12px,3.5vw,14px)}
+ #dream-phone .intro-foot{text-align:center}
+}
+@media(orientation:landscape) and (max-height:600px){#dream-phone .dream-list{display:none}}
+@media(max-height:355px){#dream-phone .intro-foot,#dream-phone .intro-tag{display:none}#dream-phone #welcome{padding-top:calc(var(--t) + 45px)}#dream-phone h1{margin:3px 0;font-size:30px}#dream-phone .intro-text{margin:2px 0 8px}}
+@media(orientation:portrait) and (max-height:550px){#dream-phone .dream-list small{display:none}#dream-phone .intro-foot{display:none}}
+#dream-phone #hud{position:fixed;top:var(--t);left:var(--l);right:var(--r);display:grid;grid-template-columns:minmax(0,1fr) clamp(142px,21vw,180px) clamp(90px,15vw,138px) 44px;grid-template-areas:'dream timer energy pause';align-items:start;gap:6px;z-index:12;pointer-events:none}
+#dream-phone #pause{grid-area:pause;pointer-events:auto;width:44px;height:44px;font-size:18px;font-weight:900;background:#fff8e9f7}
+#dream-phone #hud .mission,#dream-phone #hud .timer-card,#dream-phone #hud .energy-card{position:static!important;transform:none!important;min-width:0!important;width:100%!important;margin:0!important;box-shadow:0 2px 6px #15362e1c;border:1px solid #fff9eea1;border-radius:12px;background:#fff8e9f0;overflow:hidden}
+#dream-phone #hud .mission{grid-area:dream;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'num title fold' 'num detail fold' 'goal goal goal';align-items:center;max-width:320px!important;gap:0 7px;padding:5px 9px!important;min-height:44px;cursor:pointer;pointer-events:auto!important}
+#dream-phone #hud .mission::after{position:static;grid-area:fold;font-size:13px;opacity:.8}
+#dream-phone #hud .mission .eyebrow{grid-area:num;font-size:0;letter-spacing:0}
+#dream-phone #hud .mission .eyebrow b{display:block;margin:0;color:#936031;font:bold 16px Georgia,serif}
+#dream-phone #hud .mission h2{grid-area:title;overflow:hidden;text-overflow:ellipsis;font-size:14px!important;font-weight:800;line-height:17px;margin:0!important;white-space:nowrap}
+#dream-phone #hud .mission .eyebrow span,#dream-phone #hud .mission-line,#dream-phone #phase-hint{display:none!important}
+#dream-phone #hud #detail{grid-area:detail;display:block!important;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10px!important;line-height:14px;opacity:.85;margin:0!important}
+#dream-phone #hud .mission:not(.rm-fold) #detail{white-space:normal}
+#dream-phone #hud #objective{grid-area:goal;font-size:11px!important;line-height:1.4!important;padding:5px 0 1px}
+#dream-phone #hud .timer-card,#dream-phone #hud .energy-card{display:grid!important;height:44px;align-items:center;padding:5px 9px!important;gap:1px 8px;grid-template-rows:1fr 4px}
+#dream-phone #hud .timer-card{grid-area:timer;grid-template-columns:1fr 1fr}
+#dream-phone #hud .energy-card{grid-area:energy}
+#dream-phone #hud .timer-card>div:first-child,#dream-phone #hud .energy-card>div:first-child{gap:3px}
+#dream-phone #hud .timer-card span,#dream-phone #hud .energy-card span{white-space:nowrap;font-size:10px!important;opacity:.9;letter-spacing:0}
+#dream-phone #hud .timer-card strong,#dream-phone #hud .score-card b,#dream-phone #hud .energy-card b{font:bold 17px/1 Georgia,serif!important;letter-spacing:0!important}
+#dream-phone #hud .energy-card small,#dream-phone #hud .dream-progress,#dream-phone #hud .score-card small{display:none!important}
+#dream-phone #hud .timer-card .score-card{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:3px;grid-column:2;grid-row:1;padding:0 0 0 7px!important;min-width:0;margin:0;border-left:1px solid #24483f30}
+#dream-phone #hud .time-track,#dream-phone #hud .energy-track{grid-column:1/-1;grid-row:2;height:4px;overflow:hidden;border-radius:4px;margin:0}
+#dream-phone #hud #gag{position:absolute;top:calc(100% + 7px)!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(340px,98%)!important;width:max-content!important;gap:8px;padding:7px 12px;line-height:1.3;background:#fff9ecf2;border-radius:11px;pointer-events:none}
+#dream-phone #hud #gag strong{font-size:13px!important;display:block}
+#dream-phone #hud #gag p{font-size:11px!important;margin:2px 0 0;opacity:.9}
+#dream-phone #hud .gag-star{font-size:19px}
+@media(orientation:portrait),(max-width:525px){
+ #dream-phone #hud{grid-template-columns:minmax(137px,1.52fr) minmax(83px,1fr) 44px;grid-template-areas:'timer energy pause' 'dream dream dream'}
+ #dream-phone #hud .mission{max-width:100%!important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:'num title detail fold' 'goal goal goal goal';min-height:33px;padding:6px 10px!important}
+ #dream-phone #hud .timer-card,#dream-phone #hud .energy-card{padding:5px 7px!important;gap:1px 4px}
+}
+#dream-phone #controls{inset:0;pointer-events:none!important;display:block;z-index:14}
+#dream-phone #controls .rm-stick{width:var(--stick)!important;height:var(--stick)!important;bottom:var(--yst)!important;border:2px solid #fff8e9b8;background:radial-gradient(circle,#35534852,#102f2738);box-shadow:inset 0 0 18px #1b3b2926}
+#dream-phone #controls #rm-l{left:var(--l)!important}
+#dream-phone #controls #rm-r{right:var(--r)!important}
+#dream-phone #controls .rm-stick i{width:40%;height:40%;margin:0;translate:-50% -50%;background:#ffebafe8}
+#dream-phone #controls .rm-stick b{font-size:11px;top:auto;bottom:7%;line-height:1.2;letter-spacing:2px}
+#dream-phone #controls .skill-pad{position:fixed!important;right:var(--r)!important;bottom:var(--b)!important;left:auto;display:grid!important;grid-template-columns:repeat(3,var(--key));grid-template-rows:repeat(3,var(--key));gap:var(--gap);grid-template-areas:'giant jump aw' 'laugh . .' 'ult . .';pointer-events:none}
+#dream-phone #controls .skill-pad button{position:relative!important;inset:auto!important;width:var(--key)!important;height:var(--key)!important;min-width:0!important;max-width:none!important;padding:0!important;align-self:center!important;justify-self:center!important;pointer-events:auto;box-shadow:0 2px 8px #143f303e;border:1px solid #fff8e980;user-select:none;line-height:1.1}
+#dream-phone #controls .skill-pad .giant-button{grid-area:giant}
+#dream-phone #controls .skill-pad button span{font-size:clamp(10px,calc(var(--key)*.192),12px)!important;white-space:nowrap;font-weight:700}
+#dream-phone #controls .skill-pad button b{font-size:clamp(16px,calc(var(--key)*.33),22px)!important}
+#dream-phone #controls .skill-pad button small{display:none!important}
+#dream-phone #controls .skill-pad button[data-cool]:not([data-cool=""])::after{content:attr(data-cool);display:flex;align-items:center;justify-content:center;position:absolute;inset:0;border-radius:50%;background:#1a362eea;color:#fff8e9;font-size:13px;font-weight:700}
+@media(orientation:portrait),(max-width:525px) and (min-height:460px){
+ #dream-phone{--stick:clamp(85px,25vw,126px);--key:clamp(48px,15vw,68px);--yst:calc(var(--b) + var(--key) + 12px)}
+ #dream-phone #controls .skill-pad{display:flex!important;right:var(--r)!important;left:var(--l)!important;justify-content:center;gap:clamp(5px,2vw,14px);align-items:center}
+ #dream-phone #controls .skill-pad button{flex:none}
+}
+#dream-phone .modal-backdrop{padding:var(--t) var(--r) var(--b) var(--l);z-index:50}
+#dream-phone .modal{padding:20px;max-height:calc(100dvh - var(--t) - var(--b));touch-action:pan-y}
+#dream-phone .modal .primary{margin:12px 0}
+#dream-phone .modal p{margin:4px 0}
+#dream-phone .modal h2{font-size:22px;margin:4px 0}
+#dream-phone .setting{padding:8px 0;gap:4px}
+#dream-phone .setting input[type=range]{width:min(150px,45%)}
+#dream-phone .secondary-actions{margin-top:12px;gap:6px;display:grid;grid-template-columns:repeat(2,1fr)}
+#dream-phone .secondary-actions button{min-height:36px;padding:7px 6px;border-radius:7px}
+#dream-phone #memePop{position:fixed!important;left:var(--l)!important;top:auto!important;right:auto!important;bottom:calc(var(--yst) + var(--stick) + 13px)!important;width:clamp(48px,15vmin,72px)!important}
+#dream-phone #memePop b{font-size:11px!important}
+#dream-phone #stats{bottom:auto;top:calc(var(--t) + 86px);left:var(--l)}
+@media(orientation:landscape) and (max-height:470px){
+ #dream-phone .modal{padding:14px 20px}
+ #dream-phone #pause-menu .modal{max-width:620px;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:center}
+ #dream-phone #pause-menu .eyebrow,#dream-phone #pause-menu .modal p{display:none}
+ #dream-phone #pause-menu h2{margin:0;font-size:18px}
+ #dream-phone #pause-menu #resume{margin:0;padding:9px}
+ #dream-phone #pause-menu .secondary-actions{grid-column:1/-1;grid-template-columns:repeat(4,1fr);margin-top:4px}
+ #dream-phone #pause-menu .setting{padding:5px 0;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:365px){
+ #dream-phone #hud #gag{max-width:46vw!important;padding:6px 9px}
+ #dream-phone #hud #gag p{display:none}
+}
+@media(prefers-reduced-motion:reduce){#dream-phone #glow,#dream-phone #hahaRain{display:none!important}}
+
+</style></head>
+<body data-stage="school">
+<canvas id="bhl" aria-hidden="true"></canvas><div id="glow" aria-hidden="true"><b>嘿</b><b>哈</b><b>嘿</b><b>嘿</b><b>哈</b><b>嘿</b></div><canvas id="world" aria-label="可玩的三维梦境，点击开始后使用键盘或触屏操作"></canvas>
+<header class="topbar"><a class="brand" href="./mobile.html"><span class="brand-icon">蛙</span><span>奶蛙的梦境研究所<small>不正经 · 但是认真做梦</small></span></a><div class="top-right"><span class="edition">三重梦境 / PLAYABLE 01</span><button id="collection-open" class="quiet">笑话图鉴 <b id="collection-count">0</b></button><button id="pause" class="round-button" aria-label="暂停游戏">Ⅱ</button></div></header>
+<section id="welcome" data-ui>
+ <div class="intro-tag"><i></i> V8 手机重制版　·　课间梦游指南</div><h1>奶娃<br><em>梦游记</em><span class="sticker">请勿<br>保持严肃</span></h1>
+ <p class="intro-text">左手移动，右手转视角。<br>把右摇杆推到底，或按住「狂笑」攒能量。</p>
+ <div class="dream-list"><div><b>01</b><span>庄周梦蝶<small>蝴蝶攻塔 · 高雅失守</small></span><i>✦</i></div><div><b>02</b><span>赛博西游<small>七十二变 · 笑到出窍</small></span><i>嘿</i></div><div><b>03</b><span>堂吉诃奶蛙<small>追风跑酷 · 逆风上班</small></span><i>↗</i></div></div>
+ <button id="start" class="primary" disabled>正在布置梦境…</button><div id="loading"><span id="load-text">打包一点点不正经…</span><div class="loading-track"><i id="load-bar"></i></div></div>
+ <p class="intro-foot">每梦 30 秒 · 双摇杆触控 · 本机最高笑点 <b id="best">0</b></p>
+</section>
+<aside class="hero-caption" id="hero-caption"><span>现实的尽头，是课桌的边缘。</span><small>大奶蛙原模型 + 旧版捧腹大笑技能</small></aside>
+<main id="hud" hidden>
+ <section class="mission"><div class="eyebrow">DREAM <b id="dream-number">01</b> <span>● 正在做梦</span></div><h2 id="dream-name">庄周梦蝶</h2><p id="phase-hint">蝴蝶很礼貌，企鹅不一定</p><div class="mission-line"></div><strong id="objective">按住狂笑，喷出蝴蝶攻塔</strong><small id="detail"></small></section>
+ <div class="timer-card"><div><span>换梦</span><strong id="timer">30s</strong></div><div class="time-track"><i id="time-fill"></i></div><nav class="dream-progress"><span data-dream="butterfly">梦蝶</span><span data-dream="journey">西游</span><span data-dream="runner">追风</span></nav></div>
+ <div class="score-card"><span>笑点</span><b id="score">0</b><small>把严肃留在现实</small></div>
+ <div class="energy-card"><div><span id="heat-label">能量</span><b><i id="energy-number">40</i><small>/100</small></b></div><div class="energy-track"><i id="energy-fill"></i></div></div>
+</main>
+<div id="gag" role="status" aria-live="polite"><span class="gag-star">✦</span><div><strong id="gag-title"></strong><p id="gag-sub"></p></div></div>
+<div id="controls" hidden data-ui><div class="joy" id="joy" aria-label="移动摇杆"><i></i></div><div class="move-pad"><button data-action="up" aria-label="前移">↑</button><div><button data-action="left" aria-label="左移">←</button><button data-action="down" aria-label="后移">↓</button><button data-action="right" aria-label="右移">→</button></div><small>WASD / 方向键</small></div><div class="skill-pad"><button class="jump-button" data-action="jump"><b>↟</b><span>跳跃</span></button><button class="awkward-button" data-action="awkward"><b>…</b><span>尬笑<small id="freeze-cooldown">Q</small></span></button><button class="laugh-button" data-action="laugh"><b>哈</b><span>按住狂笑</span></button><button class="ultimate-button" data-action="tornado"><b>✦</b><span id="skill-name">蝶群出击</span><small id="skill-cooldown">K</small></button><button class="giant-button" id="giant-btn" data-action="giant" hidden><b>巨</b><span>法天象地<small id="giant-cd">L</small></span></button></div></div>
+<div id="sneeze"><span>阿——嚏！</span><small>梦境信号切换中</small></div>
+<div id="pause-menu" class="modal-backdrop" hidden data-ui><section class="modal"><div class="eyebrow">暂停一下，也很高雅</div><h2>梦不会跑掉。</h2><p>放松一下，再把它笑醒。</p><button id="resume" class="primary">继续做梦 ↗</button><label class="setting">音量<input id="volume" type="range" min="0" max="1" step=".01" value=".25" aria-label="音量"></label><label class="setting">减少镜头震动<input id="shake" type="checkbox" checked></label><label class="setting">显示性能统计<input id="stats-toggle" type="checkbox"></label><div class="secondary-actions"><button id="restart">从教室重来</button><button id="exit-menu">回到封面</button><button id="retry-load">重新加载资源</button></div><small class="dev-note">西游特化小怪待换装；风车为可动原型。<br>已有素材保留，玩法可直接体验。</small></section></div>
+<div id="collection" class="modal-backdrop" hidden data-ui><section class="modal collection-modal"><div class="eyebrow">梦醒了，笑话还在</div><h2>不正经收藏室</h2><div id="collection-items"></div><p id="save-state">图鉴和最高笑点保存在此浏览器。</p><button id="collection-close" class="primary">收好笑话</button></section></div>
+<div id="fatal" class="modal-backdrop" hidden data-ui><section class="modal"><h2>这场梦暂时没打开</h2><p id="fatal-message"></p><p>请用支持 WebGL 2 的系统浏览器重新打开。</p><button onclick="location.reload()" class="primary">重新加载</button></section></div>
+<div id="asset-note" hidden></div><div id="stats" hidden></div><footer class="edition-footer">一场会传染的好心情 <span>·</span> NIGHT SCHOOL / DREAM LAB</footer><script>
+(() => {
+ const by=id=>document.getElementById(id);
+ const hud=by('hud'), welcome=by('welcome'), nav=document.querySelector('.topbar'), gallery=by('collection-open'), park=gallery.parentNode;
+ hud.append(by('pause'),by('gag'));
+ const state=()=>{
+   const playing=welcome.hidden;
+   nav.hidden=playing;
+   if(playing)document.querySelector('#pause-menu .secondary-actions').prepend(gallery);
+   else park.appendChild(gallery);
+ };
+ new MutationObserver(state).observe(welcome,{attributes:true,attributeFilter:['hidden']});state();
+ const watch=(node,cb)=>{
+   const sync=()=>{ const v=node.textContent, n=cb(v); if(n!==v)node.textContent=n };
+   new MutationObserver(sync).observe(node,{childList:true,characterData:true,subtree:true});sync();
+ };
+ watch(by('heat-label'),v=>v.includes('笑声传染')?'狂笑中':v.includes('冷场')?'冷场':'能量');
+ for (const id of ['skill-cooldown','giant-cd','freeze-cooldown']) {
+   const n=by(id), btn=n.closest('button');
+   watch(n,v=>{
+     const state=/^[0-9.]+s$/.test(v)?v:(v.includes('还差')?'蓄能':'');
+     if(btn.dataset.cool!==state)btn.dataset.cool=state;
+     return v;
+   });
+ }
+ for(const id of ['objective','gag-title','gag-sub','phase-hint'])watch(by(id),v=>v.replace(/按住 J *\/ */g,'').replace(/按住 J/g,'按住狂笑').replace(/按 K/g,'点大招').replace(/按 L/g,'点法天象地').replace(/按 Q/g,'点尬笑'));
+ const scene=()=>{
+   const st=document.body.dataset.stage, name=by('dream-name'), idx=by('dream-number');
+   if(st==='school'||st==='tunnel'){
+      name.textContent=st==='school'?'课间入梦':'梦境隧道'; idx.textContent='✦';
+      by('objective').textContent=st==='school'?'左手移动，右手转视角':'正在前往下个梦境';
+   }
+ };
+ new MutationObserver(scene).observe(document.body,{attributes:true,attributeFilter:['data-stage']});scene();
+ const align=()=>{
+    const l=document.querySelector('#rm-l b'),r=document.querySelector('#rm-r b');
+    if(!l||!r)return;
+    r.textContent='视角'; l.textContent='移动'; stops.disconnect();
+ };
+ const stops=new MutationObserver(align);stops.observe(by('controls'),{childList:true});align();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   by('shake').checked=true;document.addEventListener('DOMContentLoaded',()=>by('shake').dispatchEvent(new Event('change')),{once:true});
+ }
+})();
+
+</script></body></html>
+
