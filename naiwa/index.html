@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#180f15"><title>奶娃之殇 · 罗密欧与朱丽叶</title>
+<link rel="icon" href="data:,"><link rel="preload" as="fetch" crossorigin href="assets/models/fantasy.glb"><link rel="preload" as="fetch" crossorigin href="assets/models/bigfrog.glb"><link rel="preload" as="image" href="assets/paintings/act1-masquerade.jpg" fetchpriority="high"><link rel="preload" href="theatre.js" as="script"><link rel="stylesheet" href="stage.css">
+<style>
+:root{color-scheme:dark;--safe:env(safe-area-inset-top,0px);--low:env(safe-area-inset-bottom,0px)}
+body{background:#170d10}button{touch-action:manipulation;cursor:pointer;font:inherit}
+#entry{position:fixed;inset:0;z-index:50;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:#180d12;color:#ffedcb;font-family:'Microsoft YaHei',sans-serif}
+#entry[hidden],#nudge[hidden]{display:none}
+#entry:before,#entry:after{content:"";position:absolute;inset:0;z-index:-1}
+#entry:before{background:url(assets/paintings/act1-masquerade.jpg) 50% 23%/cover no-repeat;bottom:12%}
+#entry:after{background:linear-gradient(to bottom,#0f080760,transparent 25%,#1909140c 41%,#190a11bd 58%,#170c11fa 80%,#140d10 100%),radial-gradient(ellipse at 50% 33%,transparent 37%,#1c0a0eaa 100%)}
+#entry button{border:none}
+#ear{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(15px + var(--safe));border:1px solid #eac78c82!important;color:#fff0d2;background:#1d1211ba;border-radius:30px;font-size:13px;padding:10px 15px;display:flex;align-items:center;gap:7px}
+#ear svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#ear[aria-pressed=true] .mute,#ear[aria-pressed=false] .ring{display:none}
+.program{width:min(90%,490px);margin:0 auto calc(5.5vh + var(--low));text-align:center;text-shadow:0 1px 8px #130604}
+.bill{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(13px,1.85vh,18px);letter-spacing:.15em;color:#f6d8a4}
+.bill:before,.bill:after{content:"";width:30px;height:1px;background:#e9c08c}
+.program h1{margin:1.7vh 0 1.6vh;font:bold clamp(44px,min(15vw,7.8vh),78px)/1.1 'STSong','Songti SC',SimSun,serif;letter-spacing:.09em;text-indent:.09em;color:#fff0c9;text-shadow:0 3px 12px #2e0d07}
+.chapters{display:flex;align-items:center;justify-content:center;gap:11px;font-size:clamp(13px,1.86vh,18px);color:#f5d5ab;letter-spacing:.08em}
+.chapters i{height:4px;width:4px;transform:rotate(45deg);background:#c69254}
+#entry p{font-size:clamp(14px,1.9vh,18px);line-height:1.55;letter-spacing:.035em;color:#fff8ef;margin:3.4vh 0 2.4vh}
+#begin{display:block;margin:auto;min-height:48px;width:min(270px,88%);border-radius:7px;padding:15px 10px;font-weight:bold;font-size:18px;color:#422019;background:linear-gradient(168deg,#ffe5ae,#ebb16c);box-shadow:inset 0 0 0 2px #f2c58d,inset 0 0 0 4px #a4683940,0 2px 25px #f29f501c;letter-spacing:.12em}
+#begin:active{transform:scale(.98)}
+#entry .note{font-size:12px;color:#efd9bbd9;margin:1.6vh 0 0;min-height:1.5em}
+#entry.wait #begin{background:linear-gradient(100deg,#ffe8b6,#f1ba76,#ffe8b6);background-size:230%;animation:lit 1.6s linear infinite}
+@keyframes lit{to{background-position:230% 0}}
+@media(orientation:landscape){#entry{align-items:center;justify-content:flex-end}#entry:before{right:36%;bottom:0;background-position:50% 36%}#entry:after{background:linear-gradient(90deg,#1b0d1122 25%,#180d12c9 50%,#180d12 64%),linear-gradient(0deg,#180d1295,transparent 30%)}.program{width:48%;padding-right:max(2vw,env(safe-area-inset-right));margin:2vh 0 0}.program h1{font-size:clamp(34px,min(6vw,13vh),88px);margin:3vh 0}.bill,.chapters{font-size:clamp(12px,3.2vh,17px)}#entry p{font-size:clamp(13px,3.6vh,18px);margin:4.5vh 0 3.5vh}#ear{left:max(15px,env(safe-area-inset-left));right:auto}}
+@media(max-height:355px){#begin{padding:11px}#entry p{margin:3vh 0}.program{margin:0}}
+#ui{font-family:"PingFang SC","Microsoft YaHei",sans-serif}#ui #tools{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:5px;top:calc(42px + var(--safe));right:max(9px,env(safe-area-inset-right));width:auto;max-width:98%}
+#ui #tools button{font-size:clamp(11px,3.15vmin,15px);min-height:34px;padding:3px 10px;line-height:1.2;font-family:inherit;white-space:nowrap;letter-spacing:0;background:#160f19cc}
+#ui #tools .b-orient{display:none}
+#ui #bars{left:max(11px,env(safe-area-inset-left));top:calc(11px + var(--safe))}
+#ui #actinfo{top:calc(6px + var(--safe));right:max(12px,env(safe-area-inset-right))}
+#ui #actinfo b{font-size:clamp(13px,3.6vmin,18px)}#ui #actinfo span{font-size:clamp(12px,3.3vmin,17px)}
+#ui #bark{top:calc(86px + var(--safe));max-width:83%;width:max-content}
+#ui #bark b{font-size:12px}#ui #bark span{font-size:clamp(12px,3.25vmin,17px)}
+#ui #pause,#ui #art,#ui #cards,#ui #dlg{z-index:31}
+#ui #pause button{min-width:145px;min-height:43px;font-size:16px}
+#ui #pause h2{font-size:26px}
+#ui #pause .b-orient{display:block}
+#ui .b-laugh,#ui .b-fat{right:max(12px,env(safe-area-inset-right))!important;min-width:54px;min-height:54px}
+#ui .b-laugh{bottom:calc(10vmin + var(--low))!important}#ui .b-fat{bottom:calc(10vmin + max(68px,19vmin) + var(--low))!important}
+#ui .b-fat b{font-size:11px}
+#ui .stick{pointer-events:none}
+#nudge{position:fixed;z-index:3;bottom:calc(3.6vh + var(--low));left:50%;transform:translateX(-50%);font:14px/1.45 "Microsoft YaHei",sans-serif;pointer-events:none;white-space:nowrap;border:1px solid #e8bc7760;color:#ffe5ad;background:#130d19b8;padding:8px 15px;border-radius:24px}
+body.portrait #ui #boss,body.portrait #ui #calm{top:calc(82px + var(--safe))}
+body.portrait #ui:has(#boss:not(.hide),#calm:not(.hide)) #bark{top:calc(122px + var(--safe))}
+body.portrait #ui #tools{justify-content:flex-end}
+body:not(.portrait) #ui #bark{top:calc(36px + var(--safe));max-width:37%;font-size:12px}
+body:not(.portrait) #ui #tools button{padding:3px 8px}
+body:not(.portrait) #ui #boss,body:not(.portrait) #ui #calm{width:36%}
+@media(max-width:710px) and (orientation:landscape){body:not(.portrait) #ui #tools{gap:3px}body:not(.portrait) #ui #tools button{padding:3px 5px;min-height:30px}body:not(.portrait) #ui #bark{max-width:35%;top:calc(40px + var(--safe))}}
+@media(prefers-reduced-motion:reduce){#entry.wait #begin{animation:none}}
+
+#ui #tools{top:calc(49px + var(--safe))}
+body.portrait #ui #bark{top:calc(93px + var(--safe))}
+#ui #tools button,#ui #pause button{-webkit-tap-highlight-color:transparent}
+#ui #pause{gap:min(12px,calc(2.6 * var(--u)))}
+#ui #pause button{font-size:clamp(12px,calc(4.1 * var(--u)),16px);min-height:clamp(34px,calc(11 * var(--u)),44px)}
+#ui #pause h2{font-size:clamp(18px,calc(6.4 * var(--u)),26px)}
+body:has(#pause:not(.hide),#cards:not(.hide),#dlg:not(.hide),#art:not(.hide)) #nudge{display:none}
+body:has(#nudge:not([hidden])) #capHero,body:has(#nudge:not([hidden])) #capMob{visibility:hidden}
+body:not(.portrait) #ui #acttitle{top:24%}
+body:not(.portrait) #ui #acttitle b{font-size:calc(6 * var(--u))}
+body:not(.portrait) #ui #bark{top:calc(30px + var(--safe))}
+#stage{container-type:size}
+@container (max-height:290px){#ui #tools button{font-size:10px;min-height:25px;padding:1px 4px}#ui #tools{top:40px}#ui #bark{display:none}#ui .b-fat,#ui .b-laugh{min-width:42px;min-height:42px;bottom:10px!important}#ui .b-fat{bottom:61px!important}#ui #bars{top:5px}}
+@container (max-width:260px){#ui #tools button{font-size:10px;min-height:28px;padding:1px 6px}#ui #tools{top:44px}#ui #bark{display:none}#ui .b-fat,#ui .b-laugh{min-width:44px;min-height:44px}#ui #actinfo{right:5px}}
+</style></head>
+<body><div id="stage"><canvas id="game"></canvas></div>
+<div id="nudge" hidden>拖动走位，自动瞄准</div>
+<main id="entry" data-ui>
+<button type="button" id="ear" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute" d="m16 9 6 6m0-6-6 6"/><path class="ring" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg><span>声音关</span></button>
+<div class="program"><div class="bill">罗密欧与朱丽叶</div><h1>奶娃之殇</h1>
+<div class="chapters">舞会<i></i>阳台<i></i>决斗<i></i>墓室</div>
+<p>拖动躲开宾客，自动喷「哈」反击<br>守住朱丽叶，改写结局</p>
+<button type="button" id="begin">开始第一幕</button><p class="note" id="state" aria-live="polite">每幕 45 秒 · 横竖屏都能玩</p></div></main>
+<script>
+(()=>{const entry=document.getElementById('entry'),ear=document.getElementById('ear'),start=document.getElementById('begin'),note=document.getElementById('state');
+let launch,queued=false,error=false;
+const slow=setTimeout(()=>{if(!launch&&!error){note.textContent="剧场还在准备，请稍候";}},9500);
+const late=setTimeout(()=>{if(!launch)api.fail("网络较慢，请稍后重试")},40000);
+function go(){if(launch&&queued&&!error){api.inGame=true;entry.hidden=true;launch()}}
+const api=window.lobby={sound:false,inGame:false,loaded(fn){clearTimeout(slow);clearTimeout(late);launch=fn;if(!error)note.textContent="每幕 45 秒 · 横竖屏都能玩";go()},fail(msg){error=true;clearTimeout(slow);clearTimeout(late);entry.hidden=false;entry.classList.remove('wait');start.textContent="重新加载";note.textContent=msg||"场景加载失败，检查网络后再试"}};
+ear.onclick=()=>{api.sound=!api.sound;ear.setAttribute("aria-pressed",String(api.sound));ear.querySelector('span').textContent=api.sound?'声音开':'声音关';if(api.sound)try{api.audio=api.audio||new(window.AudioContext||window.webkitAudioContext)();api.audio.resume()}catch{}};
+start.onclick=()=>{if(error)return location.reload();queued=true;if(!launch){entry.classList.add('wait');start.textContent="正在开幕…";note.textContent="首次加载 3D 场景，请稍候"}go()};
+window.addEventListener("error",e=>{if(!api.inGame&&e.message)api.fail()});
+if(!document.createElement('canvas').getContext('webgl2')){api.fail('请使用支持 WebGL 2 的浏览器打开');return}
+const js=document.createElement('script');js.src='theatre.js';js.onerror=()=>api.fail();document.head.appendChild(js)})();
+</script></body></html>
