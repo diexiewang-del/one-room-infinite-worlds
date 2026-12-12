@@ -25,3 +25,5 @@
 @keyframes drift{to{transform:translate(6vw,-120vh) scale(.2);opacity:.15}}
 @keyframes track{from{left:-50%}to{left:105%}}
 @media(prefers-reduced-motion:reduce){#passage::before,#passage .spark{animation:none}#passage,#passage::after{animation-duration:.1s}}
+
+#passage .door-download{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);max-width:88vw;width:max-content;text-align:center;background:#051528cc;color:#fff9ed;padding:10px 20px;font:500 clamp(13px,1.4vw,18px)/1.5 system-ui,sans-serif;border-radius:18px;opacity:0;animation:in-door .35s 5s forwards;pointer-events:none}

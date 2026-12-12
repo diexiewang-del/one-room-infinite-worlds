@@ -48,6 +48,7 @@
   }
   function fail(t){
     if(t!==trip||t.leaving||t.ready)return;
+    t.veil.querySelector('.door-download')?.remove();
     t.veil.querySelector('.fault').hidden=false;
   }
   // Preload just the destination selected. Cancelled walks leave no hidden game.
@@ -96,7 +97,13 @@
     if(waiting)prep=null;else window.cancelApproach();
     const frame=waiting?.frame||makeFrame(id,false);
     const t=trip={id,frame,veil:aperture(id),at:performance.now()};
-    t.timer=setTimeout(()=>fail(t),45000);
+    // Some networks need more than a minute to fetch the first set of models.
+    const note=document.createElement('div');
+    note.className='door-download';
+    note.setAttribute('role','status');
+    note.textContent='正在载入'+['','庄周梦蝶','引光者','奶蛙登月','笑到最后'][id]+'的场景资源，首次进入可能需要一点时间。';
+    t.veil.appendChild(note);
+    t.timer=setTimeout(()=>fail(t),180000);
     frame.onerror=()=>fail(t);
     frame.dataset.pace=mode;
     frame.dataset.open='1';
