@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data: blob:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; font-src data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>星轨 · 记忆柜</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3efff;font-family:-apple-system,BlinkMacSystemFont,"Microsoft Yahei",sans-serif;color:#292047}
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 85% 38%,#ffe2e7,transparent 55%),radial-gradient(ellipse at 7% 2%,#c6c6fa,transparent 59%),linear-gradient(170deg,#e3d9ff,#f2ecff 64%,#fbfbff);overflow:hidden}
+main{width:min(340px,88vw);margin:0 auto}h1{font-size:25px;letter-spacing:.08em;margin:0 0 13px;font-weight:760}
+#hint{color:#514769;font-size:15px;line-height:1.8;margin:0 auto;max-width:20em;text-wrap:balance}
+#meter{width:min(74%,222px);height:5px;border-radius:5px;margin:21px auto 0;background:#fff9;overflow:hidden}
+#bar{height:100%;background:linear-gradient(90deg,#5949bd,#b268bc);transform-origin:left;transform:scaleX(.02);transition:transform .25s}
+#retry{margin-top:18px;padding:12px 26px;background:#433484;border:0;border-radius:28px;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+#retry[hidden],#meter[hidden]{display:none}
+svg{display:block;margin:0 auto 15px;width:158px;max-height:25vh;filter:drop-shadow(0 8px 16px #7863b028)}
+@media(prefers-reduced-motion:no-preference){#star{transform-origin:80px 63px;animation:drift 3s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(-4px) rotate(4deg)}}}
+</style>
+</head>
+<body>
+<div id="gate"><main>
+<svg width="160" height="127" viewBox="0 0 160 127" fill="none" aria-hidden="true">
+<defs><radialGradient id="p" cx=".33" cy=".19" r=".87"><stop stop-color="#FFF9EA"/><stop offset=".33" stop-color="#FFBFCA"/><stop offset=".72" stop-color="#CC94E5"/><stop offset="1" stop-color="#846DD6"/></radialGradient></defs>
+<g id="star"><g transform="rotate(-23 80 65)"><ellipse cx="80" cy="65" rx="70" ry="17" stroke="#6754ad" stroke-width="4"/><circle cx="80" cy="65" r="40" fill="url(#p)"/><path d="M10 65a70 17 0 0 0 140 0" stroke="white" stroke-width="5" stroke-linecap="round"/><circle cx="134" cy="76" r="5" fill="#ffcf78"/></g>
+<path d="M99 39Q100 54 111 55Q100 56 99 71Q98 56 87 55Q98 54 99 39Z" fill="#fffefa"/></g>
+<path d="M31 20Q32 31 41 32Q32 33 31 44Q30 33 21 32Q30 31 31 20Z" fill="#fff"/><circle cx="124" cy="98" r="3" fill="#8074c2"/><circle cx="110" cy="16" r="3" fill="#fff"/>
+</svg>
+<h1 id="title">星轨 · 记忆柜</h1>
+<div role="status" id="hint">正在打开记忆柜…</div>
+<div id="meter" hidden><div id="bar"></div></div>
+<button id="retry" type="button" hidden>重新加载</button>
+<noscript>请在支持 JavaScript 的浏览器中打开。</noscript>
+</main></div>
+<script>
+(()=>{
+'use strict';
+const by=id=>document.getElementById(id),hint=by('hint'),meter=by('meter'),bar=by('bar'),retry=by('retry');
+const stop=(t,msg,again=false)=>{by('title').textContent=t;hint.textContent=msg;meter.hidden=true;retry.hidden=!again};
+let fragment=location.hash.slice(1);
+try{history.replaceState(null,'',location.pathname)}catch{}
+if(!/^[ab][A-Za-z0-9_-]{43}$/.test(fragment)){
+ stop('请从简历进入','请用手机扫描简历中《星轨》右侧的二维码，打开这份记忆柜。');return
+}
+if(!window.crypto||!crypto.subtle||!window.DecompressionStream||!window.TextDecoder){
+ stop('请换个浏览器打开','请用手机系统相机重新扫码，在新版 Safari、Chrome 或 Edge 中打开。');return
+}
+const entries={"a":"Afe-VsyxegnFwPONT9xKLBVgwLn0YkYuZJeFu2U6aULyrglPg_cuIN81p8oeFpuVWoKF2ZK--k_I00IId7jzyLN5HWZEv3EztKKJ-kJGBV8WhMjymXEd9r2iF2phI3m5FZMYMUQZPUnzXCSSB0UzxoopUOvBKgEacBWDG8WvI4x_8bpECfQmfkuGTi-TGyr1BVIWm95vM84rlODCJs7m5WdA7EED8xyx-0GC5wccX7QjTl1fjw_iCZMxSoSXfRiR47Wp5XTRaqNF9yGXmikrxhIxyJhYF1gH5HCpqIFtsIcigsnfKYVurTRqfs98nhPPgASAkbo5ZU5O_fE1wCXH70sxbJM8pDzoMg9CTibWkBLoIftrCG9zJ7CuFdHzw-4oQRxuQ15qUXCnnvqcwTn4JbFx6Cx6MuA7owvQJfkX6LBOC2l29sD-sOUELiQF6beDfP7DgrSUi4n-ssfFWQhypz7-Vw-W0b_cEdBhr_AcBmn1J7pzijDvyFQkaslseFgttwNC_gIORhDIbmW1otHbgnyPUvAOwpD4wTfiEidXZ6DIpeN2ST2EVyOfODI9KS23B9a5armVG8WBo5Ka27s8KxtefBJrbeNB1bBC2lWXChL1wiPvFo_1g2K4Kh_3lK3d-QFj7pQExINAkM6F-Vsee3bKjnCtRkVr","b":"hCQISzoRkUiYNHgDfPJTMXWIQLus6ycXRXmf68-PsEWZQFlfydGF11wMQ12nwFQ4jtO0j_PhIMfEiBfMqcj6tR5JfdqWI7vBbGOAyGsEFhGFrTh-DpAKyYlaIg9c2PGEZTw9fnYpPFWeyxfaaQHrLgFHtLfPFP5nfGQOdX0GkTmOfQQX_U8zW1Of-uE7PXlImNOhHjIUbtaSIOylh2iONrmp_zZb4WwgzvCsPQTazq-mll2NjtG9LrVGUUkEOM0BoHziRUuybWqysXKfJxH8OfsX9T8EKvFNvGu8bHa0AzAgO1G5EOp0fbJLkiYaVaN4NZJZNVJW9GJNwQYloaWi9LnsjKwPazHsgjDE_D4yhAsjBnketG_3xGzEen2rlWwu9xLIogY5ptANVybFsFgHePBxeCpa4PxG371c-RsQod7Jft03RW0pp0ZgvBBBw9Qlcc1KM07cAtAuDVRJAfpM1QYQx1nQnUJo1ym1tU8n6x3dU7QaqMtxdaRQw_1ziBqZ52yw3d21y5eqWcCNZSacSjTNVHV8LJxWOLfLyOhBp1mEqK_GwA-hTCmrzY-AOKUFb0px2l6PHbaFDfYntxYZlezYeaUEICVWc2imduQ4re1-2KWvCX30lWkLgHODF-Roj8ilhPfnO9Llx1uxPXLD-N8WdojxS3Lh"},slot=fragment[0];
+const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const keyFrom=b=>crypto.subtle.importKey('raw',b,{name:'AES-GCM'},false,['decrypt']);
+const dec=new TextDecoder(),enc=new TextEncoder();
+const unlock=(key,bytes,id)=>crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:enc.encode(id),tagLength:128},key,bytes.subarray(12));
+const base=new URL('.',location.href);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function load(key,part,progress){
+ const [file,n]=part;
+ for(let attempt=0;attempt<3;attempt++){
+   const abort=new AbortController();
+   let timer;
+   function restart(){clearTimeout(timer);timer=setTimeout(()=>abort.abort(),25000)}
+   try{
+    restart();
+    const res=await fetch(new URL(file,base),{mode:'same-origin',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal,cache:attempt?'reload':'default'});
+    if(!res.ok)throw Error();
+    let bytes;
+    if(res.body&&res.body.getReader){
+       const stream=res.body.getReader();bytes=new Uint8Array(n);let p=0;
+       for(;;){const r=await stream.read();if(r.done)break;restart();bytes.set(r.value,p);p+=r.value.length;if(progress)progress(p)}
+       if(p!==n)throw Error();
+    }else bytes=new Uint8Array(await res.arrayBuffer());
+    if(bytes.length!==n)throw Error();
+    const data=await unlock(key,bytes,file);
+    if(progress)progress(n);return data
+   }catch(e){if(attempt===2)throw Error();await wait(400*(attempt+1))}
+   finally{clearTimeout(timer)}
+ }
+}
+const report=(value)=>{
+ const p=Math.min(100,Math.floor(value*100));
+ bar.style.transform='scaleX('+Math.max(.015,value)+')';hint.textContent=p===100?'正在展开记忆柜…':'正在打开记忆柜 · '+p+'%'
+};
+async function start(){
+ retry.hidden=true;meter.hidden=false;by('title').textContent='星轨 · 记忆柜';report(0);
+ let key,config;
+ try{
+   key=await keyFrom(decode(fragment.slice(1)));
+   config=JSON.parse(dec.decode(await unlock(key,decode(entries[slot]),'entry-'+slot)));
+ }catch{
+  stop('二维码不完整','请从原版 PDF 重新扫描《星轨》二维码。');return
+ }
+ try{
+   const sizes=config.pages.map(()=>0),full=config.pages.reduce((n,p)=>n+p[1],0),parts=[];
+   let cursor=0;
+   const work=async()=>{for(;;){
+      let i=cursor++;if(i>=sizes.length)return;
+      parts[i]=await load(key,config.pages[i],n=>{sizes[i]=n;report(sizes.reduce((s,v)=>s+v,0)/full)})
+   }};
+   await Promise.all(Array.from({length:4},work));
+   const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   if(!html.startsWith('<!DOCTYPE html>')||!html.includes('id="xinggui-content"'))throw Error();
+   const reelKey=await keyFrom(decode(config.movieKey)),reels=config.video;
+   window.xgReel=Object.freeze({count:reels.length,part:i=>load(reelKey,reels[i])});
+   fragment='';key=null;config=null;
+   document.open();document.write(html);document.close()
+ }catch{stop('暂时无法打开','请检查网络连接后重试。',true)}
+}
+retry.onclick=start;start()
+})();
+</script>
+</body>
+</html>
